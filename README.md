@@ -1,70 +1,200 @@
-# Getting Started with Create React App
+# Qwen3:8B Web UI
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern and lightweight React Web UI for running **Qwen3:8B locally with Ollama**.
 
-## Available Scripts
+This project allows users to interact with the Qwen3 language model through a clean interface with real-time streaming responses, dark/light mode support, and request cancellation.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## ✨ Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- ⚡ Real-time streaming responses
+- 🧠 Local AI inference using Ollama
+- 🌙 Dark / Light mode
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 🛠 Technologies Used
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- React
+- Bootstrap 5
+- Ollama
+- Qwen3:8B
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# 📦 Installation
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 1. Clone the repository
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+git clone https://github.com/yourusername/qwen3-webui.git
 
-### `npm run eject`
+cd qwen3-webui
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 2. Install dependencies
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm install
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+## 3. Install Ollama
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Download and install Ollama from:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+👉 https://ollama.com/download
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 4. Pull the Qwen3:8B model
 
-### Analyzing the Bundle Size
+```bash
+ollama pull qwen3:8b
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## 5. Start Ollama
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```bash
+$env:OLLAMA_HOST="0.0.0.0:11434"
+$env:OLLAMA_ORIGINS="*"
+ollama serve
+```
 
-### Advanced Configuration
+By default, Ollama runs on:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```text
+http://localhost:11434
+```
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## 6. Start the React application
 
-### `npm run build` fails to minify
+```bash
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
+
+# 🔌 Connecting React to Ollama API
+
+The frontend communicates directly with the local Ollama API using the `fetch()` API.
+
+The application sends a POST request to:
+
+```text
+http://localhost:11434/api/generate
+```
+
+Example request:
+
+```javascript
+const res = await fetch('http://localhost:11434/api/generate', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    model: 'qwen3:8b',
+    prompt: input,
+    stream: true,
+  }),
+});
+```
+
+---
+
+# ⚡ Streaming Responses
+
+Ollama streams responses token-by-token in JSON format.
+
+Example streamed chunk:
+
+```json
+{
+  "response": "Hello",
+  "done": false
+}
+```
+
+The application reads streamed chunks using:
+
+```javascript
+const reader = res.body.getReader();
+```
+
+Each token is decoded and appended dynamically to the UI in real time.
+
+---
+
+# 📁 Project Structure
+
+```bash
+src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── Form.jsx
+│   └── ResponseDisplay.jsx
+│
+├── App.jsx
+├── index.js
+└── styles.css
+```
+
+---
+
+# 🧠 How It Works
+
+1. The user enters a prompt
+2. React sends the prompt to Ollama
+3. Ollama generates streamed tokens
+4. The frontend reads the stream progressively
+5. The UI updates live while the model generates text
+6. Users can stop generation at any time
+
+---
+
+# 🎨 UI Features
+
+- Responsive Bootstrap layout
+- Dynamic dark/light theme
+- Real-time response rendering
+- Clean minimal design
+
+---
+
+# 📸 Screenshot
+
+<img src="./assets/screenshot.png" alt="Qwen3 Web UI Screenshot" width="100%">
+
+---
+
+# 🔥 Future Improvements
+
+- Chat history
+- Markdown rendering
+- Syntax highlighting
+- Multi-model selector
+- Conversation memory
+- Docker support
+- Mobile optimization
+
+---
+
+# 📜 License
+
+MIT License
+
+---
+
+# 👨‍💻 Author
+
+Built with React + Ollama + Qwen3:8B.
